@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kalorie.AI</title>
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #0a0a0f; }
+    body { font-family: 'DM Mono', monospace; color: #f0f0e8; }
+    #root { min-height: 100vh; }
+    ::-webkit-scrollbar { width: 0; }
+
+    .app { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; }
+
+    /* Header */
+    .header { padding: 20px 20px 0; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+    .logo .accent { color: var(--accent); }
+    .theme-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 20px; padding: 4px 12px; cursor: pointer; font-size: 12px; font-family: 'DM Mono', monospace; }
+
+    /* Content */
+    .content { padding: 16px 20px 90px; animation: fadeUp 0.3s ease; }
+
+    /* Nav */
+    .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: var(--card); border-top: 1px solid var(--border); display: flex; padding: 10px 0 20px; z-index: 100; }
+    .nav-btn { flex: 1; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: color 0.2s; padding: 0; }
+    .nav-btn span:first-child { font-size: 20px; }
+    .nav-btn span:last-child { font-size: 10px; font-family: 'DM Mono', monospace; }
+
+    /* Cards */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; }
+    .card-lg { border-radius: 20px; padding: 24px; }
+
+    /* Buttons */
+    .btn { border: none; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; padding: 16px; transition: all 0.2s; }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border) !important; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; padding: 16px; }
+    .btn-row { display: flex; gap: 10px; }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+    .form-input { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 14px; outline: none; width: 100%; }
+    .form-input:focus { border-color: var(--accent); }
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-btn { flex: 1; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: 'DM Mono', monospace; transition: all 0.2s; }
+
+    /* Ring */
+    .ring-wrap { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* Macro grid */
+    .macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .macro-item { background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+
+    /* IF presets */
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-btn { padding: 14px; border-radius: 12px; cursor: pointer; text-align: center; transition: all 0.2s; }
+
+    /* Slider */
+    input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; background: var(--border); border-radius: 2px; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); cursor: pointer; }
+
+    /* Camera */
+    .camera-wrap { border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--border); margin-bottom: 20px; aspect-ratio: 4/3; position: relative; display: flex; align-items: center; justify-content: center; }
+    .camera-wrap video { width: 100%; height: 100%; object-fit: cover; }
+    .camera-placeholder { text-align: center; padding: 24px; }
+    .camera-placeholder .icon { font-size: 48px; margin-bottom: 12px; }
+    .crosshair { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+    .crosshair-box { width: 80px; height: 80px; border: 2px solid var(--accent); border-radius: 8px; opacity: 0.8; }
+    .photo-wrap { border-radius: 20px; overflow: hidden; margin-bottom: 20px; aspect-ratio: 4/3; position: relative; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .analyzing-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+
+    /* Error */
+    .error-box { color: #ff4455; font-size: 13px; margin-bottom: 16px; background: #ff445518; padding: 10px 14px; border-radius: 8px; }
+
+    /* Log */
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+    .log-item-inner { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+
+    /* Animations */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Dark / Light themes */
+    .dark {
+      --bg: #0a0a0f; --card: #13131a; --accent: #c8f04a;
+      --text: #f0f0e8; --muted: #666; --border: #222;
+    }
+    .light {
+      --bg: #f5f5ee; --card: #ffffff; --accent: #5a9e00;
+      --text: #1a1a0f; --muted: #888; --border: #ddd;
+    }
+
+    .syne { font-family: 'Syne', sans-serif; font-weight: 800; }
+    .accent-text { color: var(--accent); }
+    .muted-text { color: var(--muted); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  // ─── State ─────────────────────────────────────────────────────────────────
+  let state = {
+    dark: true,
+    screen: "setup",
+    profil: JSON.parse(localStorage.getItem("profil") || "null"),
+    eintraege: JSON.parse(localStorage.getItem("eintraege") || "[]"),
+    ifStart: localStorage.getItem("ifStart") || "12:00",
+    ifDauer: Number(localStorage.getItem("ifDauer") || 8),
+    // scan state
+    kameraAktiv: false,
+    foto: null,
+    analysiert: null,
+    laden: false,
+    fehler: "",
+    stream: null,
+  };
+
+  if (state.profil) state.screen = "home";
+
+  // ─── Helpers ───────────────────────────────────────────────────────────────
+  function calcTDEE({ gewicht, groesse, alter, geschlecht, ziel }) {
+    let bmr = geschlecht === "m"
+      ? 10 * gewicht + 6.25 * groesse - 5 * alter + 5
+      : 10 * gewicht + 6.25 * groesse - 5 * alter - 161;
+    let tdee = bmr * 1.375;
+    if (ziel === "abnehmen") tdee -= 500;
+    if (ziel === "zunehmen") tdee += 300;
+    return Math.round(tdee);
+  }
+
+  function timeToMinutes(t) {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function minutesToTime(m) {
+    const total = ((m % 1440) + 1440) % 1440;
+    const hh = Math.floor(total / 60);
+    const mm = total % 60;
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
+
+  function isInEatingWindow(start, dauer) {
+    const now = new Date();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+    const startMin = timeToMinutes(start);
+    const endMin = (startMin + dauer * 60) % 1440;
+    if (startMin < endMin) return curMin >= startMin && curMin < endMin;
+    return curMin >= startMin || curMin < endMin;
+  }
+
+  function save() {
+    if (state.profil) localStorage.setItem("profil", JSON.stringify(state.profil));
+    localStorage.setItem("eintraege", JSON.stringify(state.eintraege));
+    localStorage.setItem("ifStart", state.ifStart);
+    localStorage.setItem("ifDauer", state.ifDauer);
+  }
+
+  function setState(updates) {
+    Object.assign(state, updates);
+    render();
+  }
+
+  // ─── API ───────────────────────────────────────────────────────────────────
+async function analyzeFood(base64Image) {
+  const res = await fetch("/api/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image: base64Image }),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+
+  // Anthropic gibt { content: [{ type: "text", text: "..." }] } zurück
+  const txt = data.content?.find((b) => b.type === "text")?.text || "{}";
+
+  try {
+    return JSON.parse(txt.replace(/```json|```/g, "").trim());
+  } catch (e) {
+    console.error("Parse error, raw:", txt);
+    throw new Error("Konnte Antwort nicht lesen");
+  }
+}
+  // ─── Render ────────────────────────────────────────────────────────────────
+  function render() {
+    const app = document.getElementById("root");
+    const theme = state.dark ? "dark" : "light";
+
+    const tagKalorien = state.eintraege
+      .filter(e => new Date(e.ts).toDateString() === new Date().toDateString())
+      .reduce((s, e) => s + e.kalorien, 0);
+    const limit = state.profil ? calcTDEE(state.profil) : 2000;
+    const rest = limit - tagKalorien;
+    const prozent = Math.min(100, Math.round((tagKalorien / limit) * 100));
+
+    app.innerHTML = `
+      <div class="app ${theme}" style="background: var(--bg); color: var(--text);">
+        <!-- Header -->
+        <div class="header">
+          <span class="logo syne"><span class="accent">K</span>alorie<span class="accent">.</span>AI</span>
+          <button class="theme-btn" onclick="toggleTheme()">${state.dark ? "☀ Hell" : "☾ Dunkel"}</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+          ${state.screen === "setup" ? renderSetup() : ""}
+          ${state.screen === "home" && state.profil ? renderHome(tagKalorien, limit, rest, prozent) : ""}
+          ${state.screen === "scan" && state.profil ? renderScan() : ""}
+          ${state.screen === "log" ? renderLog() : ""}
+          ${state.screen === "if" ? renderIF() : ""}
+        </div>
+
+        <!-- Nav -->
+        ${state.profil ? `
+        <nav class="nav">
+          ${[
+            { id: "home", icon: "⊙", label: "Heute" },
+            { id: "scan", icon: "◎", label: "Scan" },
+            { id: "log", icon: "≡", label: "Log" },
+            { id: "if", icon: "◑", label: "Fasten" },
+          ].map(n => `
+            <button class="nav-btn" onclick="navigate('${n.id}')" style="color: ${state.screen === n.id ? "var(--accent)" : "var(--muted)"}">
+              <span>${n.icon}</span>
+              <span>${n.label}</span>
+            </button>
+          `).join("")}
+        </nav>` : ""}
+      </div>
+    `;
+
+    // Re-attach camera stream if active
+    if (state.screen === "scan" && state.kameraAktiv && state.stream) {
+      const video = document.getElementById("camera-video");
+      if (video) {
+        video.srcObject = state.stream;
+        video.play().catch(() => {});
+      }
+    }
+  }
+
+  // ─── Setup Screen ──────────────────────────────────────────────────────────
+  function renderSetup() {
+    const p = state.profil || { name: "", gewicht: "", groesse: "", alter: "", geschlecht: "m", ziel: "halten" };
+    return `
+      <div style="animation: fadeUp 0.4s ease">
+        <div style="margin-bottom: 28px">
+          <h1 class="syne" style="font-size: 28px; line-height: 1.1; margin-bottom: 8px">Dein<br><span class="accent-text">Profil</span></h1>
+          <p class="muted-text" style="font-size: 13px">Einmalig einrichten – jederzeit änderbar</p>
+        </div>
+
+        ${[
+          ["Name", "name", "text", "Wie heisst du?"],
+          ["Gewicht (kg)", "gewicht", "number", "z.B. 75"],
+          ["Grösse (cm)", "groesse", "number", "z.B. 175"],
+          ["Alter", "alter", "number", "z.B. 28"],
+        ].map(([label, key, type, ph]) => `
+          <div class="form-group">
+            <label class="form-label">${label}</label>
+            <input class="form-input" type="${type}" placeholder="${ph}" id="setup-${key}" value="${p[key] || ""}" oninput="updateSetupField('${key}', this.value)" />
+          </div>
+        `).join("")}
+
+        <div class="form-group">
+          <label class="form-label">Geschlecht</label>
+          <div class="toggle-group">
+            ${[["m", "Männlich"], ["w", "Weiblich"]].map(([v, l]) => `
+              <button class="toggle-btn" onclick="updateSetupField('geschlecht','${v}')"
+                style="border: 1px solid ${p.geschlecht === v ? "var(--accent)" : "var(--border)"}; background: ${p.geschlecht === v ? "var(--accent)" + "22" : "transparent"}; color: ${p.geschlecht === v ? "var(--accent)" : "var(--text)"}">
+                ${l}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 28px">
+          <label class="form-label">Ziel</label>
+          <div class="toggle-group" style="flex-wrap: wrap">
+            ${[["abnehmen", "Abnehmen ↓"], ["halten", "Halten →"], ["zunehmen", "Zunehmen ↑"]].map(([v, l]) => `
+              <button class="toggle-btn" onclick="updateSetupField('ziel','${v}')" style="flex: 1; min-width: 90px; font-size: 12px;
+                border: 1px solid ${p.ziel === v ? "var(--accent)" : "var(--border)"}; background: ${p.ziel === v ? "var(--accent)" + "22" : "transparent"}; color: ${p.ziel === v ? "var(--accent)" : "var(--text)"}">
+                ${l}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%" onclick="saveSetup()">Los geht's →</button>
+      </div>
+    `;
+  }
+
+  // ─── Home Screen ───────────────────────────────────────────────────────────
+  function renderHome(tagKalorien, limit, rest, prozent) {
+    const inFenster = isInEatingWindow(state.ifStart, state.ifDauer);
+    const endTime = minutesToTime((timeToMinutes(state.ifStart) + state.ifDauer * 60) % 1440);
+    const heuteLog = state.eintraege.filter(e => new Date(e.ts).toDateString() === new Date().toDateString());
+    const ringColor = prozent > 90 ? "#ff4455" : prozent > 70 ? "#ffaa22" : "var(--accent)";
+    const circumference = 2 * Math.PI * 46;
+
+    return `
+      <div>
+        <div style="margin-bottom: 24px">
+          <p class="muted-text" style="font-size: 12px; margin-bottom: 2px">${new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h2 class="syne" style="font-size: 24px">Hallo, ${state.profil.name} <span style="cursor:pointer;font-size:16px" onclick="navigate('setup')">✎</span></h2>
+        </div>
+
+        <!-- Ring -->
+        <div class="card card-lg" style="display: flex; align-items: center; gap: 24px; margin-bottom: 16px">
+          <div class="ring-wrap">
+            <svg width="110" height="110" style="transform: rotate(-90deg)">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border)" stroke-width="8"/>
+              <circle cx="55" cy="55" r="46" fill="none" stroke="${ringColor}" stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${circumference * (1 - prozent / 100)}"
+                style="transition: stroke-dashoffset 0.6s ease"/>
+            </svg>
+            <div class="ring-center">
+              <span class="syne" style="font-size: 22px; color: ${ringColor}">${prozent}%</span>
+              <span class="muted-text" style="font-size: 10px">verbraucht</span>
+            </div>
+          </div>
+          <div style="flex: 1">
+            <div style="margin-bottom: 12px">
+              <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px">Gegessen</p>
+              <p class="syne" style="font-size: 28px">${tagKalorien}<span class="muted-text" style="font-size: 14px; font-weight: 400"> kcal</span></p>
+            </div>
+            <div style="height: 1px; background: var(--border); margin-bottom: 12px"></div>
+            <div>
+              <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px">Noch übrig</p>
+              <p class="syne" style="font-size: 20px; color: ${rest < 0 ? "#ff4455" : "var(--accent)"}">
+                ${Math.abs(rest)}<span class="muted-text" style="font-size: 12px; font-weight: 400"> kcal ${rest < 0 ? "überschritten" : ""}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- IF Status -->
+        <div style="background: ${inFenster ? "var(--accent)" + "18" : "var(--card)"}; border: 1px solid ${inFenster ? "var(--accent)" : "var(--border)"}; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center">
+          <div>
+            <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px">Intermittent Fasting</p>
+            <p class="syne" style="font-size: 16px; color: ${inFenster ? "var(--accent)" : "var(--text)"}">
+              ${inFenster ? "🍽 Essensfenster offen" : "⏳ Fastenzeit"}
+            </p>
+            <p class="muted-text" style="font-size: 12px; margin-top: 2px">${state.ifStart} – ${endTime} · ${state.ifDauer}h essen / ${24 - state.ifDauer}h fasten</p>
+          </div>
+          <div style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid ${inFenster ? "var(--accent)" : "var(--border)"}; display: flex; align-items: center; justify-content: center; font-size: 20px">
+            ${inFenster ? "✓" : "○"}
+          </div>
+        </div>
+
+        <!-- Tages-Log -->
+        <div class="card">
+          <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px">Heute gegessen (${heuteLog.length})</p>
+          ${heuteLog.length === 0
+            ? `<p class="muted-text" style="font-size: 13px; text-align: center; padding: 12px 0">Noch nichts gescannt ↗ Scan-Tab öffnen</p>`
+            : heuteLog.slice(-3).reverse().map((e, i, arr) => `
+              <div class="log-item-inner" style="border-bottom: ${i < arr.length - 1 ? "1px solid var(--border)" : "none"}">
+                <div>
+                  <p style="font-size: 14px; font-weight: 500">${e.name}</p>
+                  <p class="muted-text" style="font-size: 11px">${new Date(e.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</p>
+                </div>
+                <span class="syne accent-text" style="font-weight: 700">${e.kalorien} kcal</span>
+              </div>
+            `).join("")
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Scan Screen ───────────────────────────────────────────────────────────
+  function renderScan() {
+    return `
+      <div>
+        <h2 class="syne" style="font-size: 24px; margin-bottom: 8px">Essen <span class="accent-text">scannen</span></h2>
+        <p class="muted-text" style="font-size: 13px; margin-bottom: 20px">Mach ein Foto – KI erkennt die Kalorien</p>
+
+        ${!state.foto ? `
+          <div class="camera-wrap">
+            ${state.kameraAktiv
+              ? `<video id="camera-video" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+                 <div class="crosshair"><div class="crosshair-box"></div></div>`
+              : `<div class="camera-placeholder">
+                   <div class="icon">◎</div>
+                   <p class="muted-text" style="font-size: 14px">Kamera starten um Essen zu fotografieren</p>
+                 </div>`
+            }
+          </div>
+        ` : `
+          <div class="photo-wrap">
+            <img src="${state.foto}" alt="Foto" />
+            ${state.laden ? `
+              <div class="analyzing-overlay">
+                <div class="spinner"></div>
+                <p style="color: #fff; font-size: 14px">KI analysiert…</p>
+              </div>
+            ` : ""}
+          </div>
+        `}
+
+        <canvas id="scan-canvas" style="display:none"></canvas>
+
+        ${state.fehler ? `<div class="error-box">⚠️ ${state.fehler}</div>` : ""}
+
+        ${state.analysiert && !state.laden ? `
+          <div class="card" style="border-color: var(--accent); border-radius: 20px; padding: 20px; margin-bottom: 20px; animation: fadeUp 0.4s ease">
+            <h3 class="syne" style="font-size: 20px; margin-bottom: 4px">${state.analysiert.name}</h3>
+            <p class="muted-text" style="font-size: 12px; margin-bottom: 16px">${state.analysiert.beschreibung}</p>
+            <div class="macro-grid">
+              ${[
+                ["Kalorien", state.analysiert.kalorien, "kcal", "var(--accent)"],
+                ["Protein", state.analysiert.protein, "g", "#4af"],
+                ["Kohlenhydrate", state.analysiert.kohlenhydrate, "g", "#fa4"],
+                ["Fett", state.analysiert.fett, "g", "#f84"],
+              ].map(([l, v, u, col]) => `
+                <div class="macro-item">
+                  <p class="muted-text" style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px">${l}</p>
+                  <p class="syne" style="font-size: 20px; color: ${col}">${v}<span class="muted-text" style="font-size: 12px; font-weight: 400"> ${u}</span></p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          ${!state.kameraAktiv && !state.foto ? `
+            <button class="btn btn-primary" style="flex:1" onclick="startKamera()">◎ Kamera starten</button>
+          ` : ""}
+          ${state.kameraAktiv ? `
+            <button class="btn btn-secondary" style="flex:1" onclick="stopKamera()">✕ Abbrechen</button>
+            <button class="btn btn-primary" style="flex:2" onclick="schiessen()">● Foto aufnehmen</button>
+          ` : ""}
+          ${state.foto && !state.laden && !state.analysiert ? `
+            <button class="btn btn-secondary" style="flex:1" onclick="scanZurueck()">← Erneut</button>
+          ` : ""}
+          ${state.analysiert && !state.laden ? `
+            <button class="btn btn-secondary" style="flex:1" onclick="scanZurueck()">← Erneut</button>
+            <button class="btn btn-primary" style="flex:2" onclick="eintragen()">+ Eintragen</button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Log Screen ────────────────────────────────────────────────────────────
+  function renderLog() {
+    const grouped = state.eintraege.reduce((acc, e, i) => {
+      const d = new Date(e.ts).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+      if (!acc[d]) acc[d] = [];
+      acc[d].push({ ...e, idx: i });
+      return acc;
+    }, {});
+
+    return `
+      <div>
+        <h2 class="syne" style="font-size: 24px; margin-bottom: 8px">Mein <span class="accent-text">Log</span></h2>
+        <p class="muted-text" style="font-size: 13px; margin-bottom: 20px">${state.eintraege.length} Einträge gesamt</p>
+
+        ${Object.keys(grouped).length === 0 ? `
+          <div style="text-align: center; padding: 40px 20px; color: var(--muted)">
+            <p style="font-size: 32px; margin-bottom: 12px">≡</p>
+            <p>Noch keine Einträge</p>
+          </div>
+        ` : Object.entries(grouped).reverse().map(([datum, items]) => `
+          <div style="margin-bottom: 24px">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+              <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px">${datum}</p>
+              <p class="syne accent-text" style="font-size: 14px">${items.reduce((s, e) => s + e.kalorien, 0)} kcal</p>
+            </div>
+            <div class="card" style="padding: 0; overflow: hidden">
+              ${[...items].reverse().map((e, i, arr) => `
+                <div class="log-item" style="border-bottom: ${i < arr.length - 1 ? "1px solid var(--border)" : "none"}">
+                  <div style="flex: 1">
+                    <p style="font-size: 14px; font-weight: 500">${e.name}</p>
+                    <p class="muted-text" style="font-size: 11px">
+                      ${new Date(e.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                      ${e.protein > 0 ? ` · P: ${e.protein}g · K: ${e.kohlenhydrate}g · F: ${e.fett}g` : ""}
+                    </p>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="syne accent-text">${e.kalorien}</span>
+                    <button onclick="deleteEintrag(${e.idx})" style="background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px">×</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  // ─── IF Screen ─────────────────────────────────────────────────────────────
+  function renderIF() {
+    const inFenster = isInEatingWindow(state.ifStart, state.ifDauer);
+    const endTime = minutesToTime((timeToMinutes(state.ifStart) + state.ifDauer * 60) % 1440);
+    const startMin = timeToMinutes(state.ifStart);
+    const presets = [
+      { name: "14:10", fasten: 14, essen: 10 },
+      { name: "16:8", fasten: 16, essen: 8 },
+      { name: "18:6", fasten: 18, essen: 6 },
+      { name: "20:4", fasten: 20, essen: 4 },
+    ];
+
+    return `
+      <div>
+        <h2 class="syne" style="font-size: 24px; margin-bottom: 8px">Intermittent <span class="accent-text">Fasting</span></h2>
+        <p class="muted-text" style="font-size: 13px; margin-bottom: 24px">Essensfenster individuell einstellen</p>
+
+        <div style="background: ${inFenster ? "var(--accent)" + "18" : "var(--card)"}; border: 2px solid ${inFenster ? "var(--accent)" : "var(--border)"}; border-radius: 20px; padding: 24px; margin-bottom: 24px; text-align: center">
+          <div style="font-size: 48px; margin-bottom: 8px">${inFenster ? "🍽" : "💧"}</div>
+          <p class="syne" style="font-size: 22px; color: ${inFenster ? "var(--accent)" : "var(--text)"}">
+            ${inFenster ? "Essensfenster offen" : "Fastenzeit läuft"}
+          </p>
+          <p class="muted-text" style="font-size: 14px; margin-top: 4px">Essen: ${state.ifStart} – ${endTime}</p>
+        </div>
+
+        <div style="margin-bottom: 24px">
+          <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px">Schnell-Presets</p>
+          <div class="preset-grid">
+            ${presets.map(p => `
+              <button class="preset-btn" onclick="setIfDauer(${p.essen})"
+                style="border: 1px solid ${state.ifDauer === p.essen ? "var(--accent)" : "var(--border)"}; background: ${state.ifDauer === p.essen ? "var(--accent)" + "18" : "var(--card)"}; color: ${state.ifDauer === p.essen ? "var(--accent)" : "var(--text)"}">
+                <p class="syne" style="font-size: 18px">${p.name}</p>
+                <p class="muted-text" style="font-size: 11px; margin-top: 2px">${p.fasten}h fasten · ${p.essen}h essen</p>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 16px">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px">
+            <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px">Essen beginnt</p>
+            <p class="syne accent-text">${state.ifStart}</p>
+          </div>
+          <input type="range" min="0" max="1410" step="30" value="${startMin}" oninput="setIfStart(this.value)" />
+          <div style="display: flex; justify-content: space-between; margin-top: 6px">
+            <span class="muted-text" style="font-size: 10px">00:00</span>
+            <span class="muted-text" style="font-size: 10px">23:30</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 12px">
+            <p class="muted-text" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px">Essensfenster</p>
+            <p class="syne accent-text">${state.ifDauer}h</p>
+          </div>
+          <input type="range" min="2" max="12" step="1" value="${state.ifDauer}" oninput="setIfDauer(this.value)" />
+          <div style="display: flex; justify-content: space-between; margin-top: 6px">
+            <span class="muted-text" style="font-size: 10px">2h</span>
+            <span class="muted-text" style="font-size: 10px">12h</span>
+          </div>
+          <p class="muted-text" style="font-size: 12px; margin-top: 12px; text-align: center">
+            ${state.ifDauer}h essen · ${24 - state.ifDauer}h fasten · Endet um ${endTime}
+          </p>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Actions ───────────────────────────────────────────────────────────────
+  window.toggleTheme = () => setState({ dark: !state.dark });
+  window.navigate = (screen) => setState({ screen });
+
+  // Setup
+  let setupForm = {};
+  window.updateSetupField = (key, val) => {
+    setupForm[key] = val;
+    // Re-render only toggle buttons without full re-render for inputs
+    const p = { ...(state.profil || { geschlecht: "m", ziel: "halten" }), ...setupForm };
+    state.profil = p;
+    // Only re-render toggles
+    if (key === "geschlecht" || key === "ziel") render();
+  };
+
+  window.saveSetup = () => {
+    const fields = ["name", "gewicht", "groesse", "alter"];
+    const form = {};
+    fields.forEach(k => {
+      const el = document.getElementById(`setup-${k}`);
+      form[k] = el ? el.value : (state.profil?.[k] || "");
+    });
+    const p = { ...(state.profil || { geschlecht: "m", ziel: "halten" }), ...setupForm, ...form };
+    if (!p.name || !p.gewicht || !p.groesse || !p.alter) {
+      alert("Bitte alle Felder ausfüllen!");
+      return;
+    }
+    state.profil = p;
+    save();
+    setState({ screen: "home" });
+  };
+
+  // Scan
+  window.startKamera = async () => {
+    setState({ fehler: "" });
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+      state.stream = s;
+      setState({ kameraAktiv: true });
+    } catch (err) {
+      let msg = "Kamera konnte nicht gestartet werden.";
+      if (err.name === "NotAllowedError") msg = "Kamera-Zugriff verweigert. Bitte Berechtigungen erlauben.";
+      else if (err.name === "NotFoundError") msg = "Keine Kamera gefunden.";
+      setState({ fehler: msg });
+    }
+  };
+
+  window.stopKamera = () => {
+    if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+    setState({ stream: null, kameraAktiv: false });
+  };
+
+  window.schiessen = () => {
+    const video = document.getElementById("camera-video");
+    const canvas = document.getElementById("scan-canvas");
+    if (!video || !canvas) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+    const base64 = dataUrl.split(",")[1];
+    if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+    state.kameraAktiv = false;
+    state.foto = dataUrl;
+    state.laden = true;
+    state.analysiert = null;
+    render();
+    analyzeFood(base64)
+      .then(res => setState({ analysiert: res, laden: false }))
+      .catch(err => setState({ fehler: "Analyse fehlgeschlagen: " + err.message, laden: false }));
+  };
+
+  window.scanZurueck = () => {
+    if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+    setState({ foto: null, analysiert: null, fehler: "", kameraAktiv: false, stream: null, laden: false });
+  };
+
+  window.eintragen = () => {
+    if (!state.analysiert) return;
+    state.eintraege = [...state.eintraege, { ...state.analysiert, ts: new Date().toISOString() }];
+    save();
+    setState({ screen: "home", foto: null, analysiert: null, kameraAktiv: false, stream: null });
+  };
+
+  // Log
+  window.deleteEintrag = (idx) => {
+    state.eintraege = state.eintraege.filter((_, i) => i !== idx);
+    save();
+    render();
+  };
+
+  // IF
+  window.setIfStart = (val) => {
+    state.ifStart = minutesToTime(Number(val));
+    save();
+    render();
+  };
+  window.setIfDauer = (val) => {
+    state.ifDauer = Number(val);
+    save();
+    render();
+  };
+
+  // ─── Init ──────────────────────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
